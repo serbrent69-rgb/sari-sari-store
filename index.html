@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sari-sari store · cart + item manager + search + backup + merge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f7f3e9;
+            color: #2e241f;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* store header */
+        .store-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #e6d7b8;
+            gap: 1rem;
+        }
+
+        .store-header h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #4b3b2e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .store-header h1 span {
+            background: #f3b33d;
+            color: #2e241f;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            margin-left: 0.4rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .cart-summary {
+            background: #ffffffd9;
+            backdrop-filter: blur(4px);
+            padding: 0.65rem 1.25rem;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            border: 1px solid #e6d7b8;
+        }
+
+        .cart-summary .total-items {
+            font-weight: 500;
+            color: #5f4d3b;
+        }
+
+        .cart-summary .total-price {
+            font-weight: 700;
+            color: #2e241f;
+            background: #f7f3e9;
+            padding: 0.25rem 0.9rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+        }
+
+        .btn-view-cart {
+            background: #f3b33d;
+            border: none;
+            border-radius: 40px;
+            padding: 0.65rem 1.2rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #2e241f;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 4px 10px rgba(243, 179, 61, 0.3);
+        }
+
+        .btn-view-cart:hover {
+            background: #e6a62a;
+        }
+
+        .btn-view-cart:active {
+            transform: scale(0.96);
+        }
+
+        /* main layout */
+        .store-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            flex: 1;
+        }
+
+        /* products section */
+        .products-section {
+            flex: 2 1 500px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #4b3b2e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .section-title-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section-title-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-sm {
+            background: #4b3b2e;
+            color: #f7f3e9;
+            border: none;
+            border-radius: 40px;
+            padding: 0.45rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-primary-sm:hover { background: #2e241f; }
+        .btn-primary-sm:active { transform: scale(0.97); }
+
+        .btn-outline-sm {
+            background: #fffcf5;
+            color: #5f4d3b;
+            border: 1.5px solid #e6d7b8;
+            border-radius: 40px;
+            padding: 0.42rem 0.9rem;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-outline-sm:hover {
+            background: #f0e4d2;
+            border-color: #dccbb0;
+        }
+        .btn-outline-sm:active { transform: scale(0.97); }
+
+        .btn-merge-sm {
+            background: #e6f0e4;
+            color: #2e5a2b;
+            border: 1.5px solid #c4dbc0;
+            border-radius: 40px;
+            padding: 0.42rem 0.9rem;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-merge-sm:hover {
+            background: #d6e6d3;
+            border-color: #a9c9a4;
+        }
+        .btn-merge-sm:active { transform: scale(0.97); }
+
+        /* search bar */
+        .search-bar-wrap {
+            position: relative;
+            margin-bottom: 1.1rem;
+        }
+
+        .search-bar-wrap .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: #b7a58e;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 2.6rem 0.75rem 2.6rem;
+            border: 1.5px solid #e6d7b8;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: #2e241f;
+            background: white;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .search-input:focus {
+            border-color: #f3b33d;
+            box-shadow: 0 0 0 3px rgba(243, 179, 61, 0.15);
+        }
+
+        .search-input::placeholder { color: #b7a58e; }
+
+        .search-clear {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f0e4d2;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #5f4d3b;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background 0.15s;
+        }
+
+        .search-clear:hover { background: #e0d3c0; }
+        .search-clear.visible { display: flex; }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            padding: 0.9rem 0.9rem 1rem 0.9rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            border: 1px solid #ede5d7;
+            transition: box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05); }
+
+        .product-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.4rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #3c2e24;
+            line-height: 1.25;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .btn-edit {
+            background: #f0e4d2;
+            border: none;
+            border-radius: 8px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #5f4d3b;
+            cursor: pointer;
+            transition: background 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-edit:hover { background: #e0d3c0; }
+
+        .product-price {
+            font-weight: 700;
+            color: #a76f3c;
+            font-size: 1.1rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .btn-add {
+            background: #f3b33d;
+            border: none;
+            border-radius: 60px;
+            padding: 0.5rem 0.4rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2e241f;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            transition: background 0.15s, transform 0.1s;
+            border: 1px solid #e0a22e;
+            margin-top: auto;
+        }
+
+        .btn-add:hover { background: #e6a62a; }
+        .btn-add:active { transform: scale(0.96); }
+
+        .empty-products {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #b7a58e;
+            font-style: italic;
+            background: white;
+            border-radius: 20px;
+            border: 1px dashed #e6d7b8;
+        }
+
+        .empty-products strong { color: #5f4d3b; }
+
+        /* cart panel (desktop) */
+        .cart-section {
+            flex: 1 1 300px;
+            background: #fffcf5;
+            border-radius: 30px;
+            padding: 1.3rem 1.2rem;
+            border: 1px solid #e6d7b8;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.02);
+            align-self: flex-start;
+            position: sticky;
+            top: 1.5rem;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px dashed #dccbb0;
+        }
+
+        .cart-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4b3b2e;
+        }
+
+        .clear-cart-btn {
+            background: transparent;
+            border: none;
+            color: #a05e3a;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            transition: background 0.1s;
+        }
+
+        .clear-cart-btn:hover { background: #f0e4d2; }
+
+        .cart-items {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 0.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 0.65rem 0.8rem;
+            border-radius: 18px;
+            border: 1px solid #efe6da;
+            font-size: 0.92rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.01);
+        }
+
+        .cart-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #3c2e24;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .cart-item-price {
+            font-size: 0.78rem;
+            color: #a76f3c;
+            font-weight: 500;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin: 0 0.5rem;
+        }
+
+        .qty-btn {
+            background: #f2ebe1;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #4b3b2e;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.1s;
+            line-height: 1;
+        }
+
+        .qty-btn:hover { background: #e0d3c0; }
+
+        .qty-value {
+            min-width: 22px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .item-subtotal {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #2e241f;
+            min-width: 55px;
+            text-align: right;
+        }
+
+        .empty-cart-message {
+            color: #b7a58e;
+            font-style: italic;
+            text-align: center;
+            padding: 2rem 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .cart-footer {
+            margin-top: 0.5rem;
+            border-top: 2px solid #e6d7b8;
+            padding-top: 1rem;
+        }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: #4b3b2e;
+            color: #f7f3e9;
+            border: none;
+            border-radius: 60px;
+            padding: 0.85rem 0;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            letter-spacing: 0.3px;
+        }
+
+        .checkout-btn:hover { background: #2e241f; }
+        .checkout-btn:active { transform: scale(0.98); }
+
+        .text-muted {
+            color: #9b8b7a;
+            font-size: 0.8rem;
+        }
+
+        /* ---------- MOBILE CART MODAL ---------- */
+        .cart-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(46, 36, 31, 0.45);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: flex-end; /* slide up from bottom */
+            justify-content: center;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .cart-modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-modal {
+            background: #fffcf5;
+            border-radius: 28px 28px 0 0;
+            padding: 1.5rem 1.2rem 1.2rem;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e6d7b8;
+            border-bottom: none;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(100%);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1);
+        }
+
+        .cart-modal-overlay.active .cart-modal {
+            transform: translateY(0);
+        }
+
+        .cart-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px dashed #dccbb0;
+        }
+
+        .cart-modal-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4b3b2e;
+        }
+
+        .btn-done {
+            background: #e6f0e4;
+            color: #2e5a2b;
+            border: 1.5px solid #c4dbc0;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-done:hover { background: #d6e6d3; }
+
+        /* ---------- MODAL (add/edit) ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(46, 36, 31, 0.35);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: #fffcf5;
+            border-radius: 28px;
+            padding: 1.6rem 1.5rem 1.4rem;
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid #e6d7b8;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+            transform: translateY(8px);
+            transition: transform 0.18s ease;
+        }
+
+        .modal-overlay.active .modal { transform: translateY(0); }
+
+        .modal h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4b3b2e;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #5f4d3b;
+            margin-bottom: 0.35rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border: 1.5px solid #e6d7b8;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: #2e241f;
+            background: white;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-group input:focus { border-color: #f3b33d; }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.6rem;
+            justify-content: flex-end;
+            margin-top: 1.4rem;
+        }
+
+        .btn-secondary {
+            background: #f0e4d2;
+            border: none;
+            border-radius: 40px;
+            padding: 0.6rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #5f4d3b;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-secondary:hover { background: #e0d3c0; }
+
+        .btn-confirm {
+            background: #4b3b2e;
+            border: none;
+            border-radius: 40px;
+            padding: 0.6rem 1.3rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #f7f3e9;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-confirm:hover { background: #2e241f; }
+
+        .btn-danger {
+            background: #fbeaea;
+            border: none;
+            border-radius: 40px;
+            padding: 0.6rem 1.1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #b3382e;
+            cursor: pointer;
+            transition: background 0.15s;
+            margin-right: auto;
+        }
+
+        .btn-danger:hover { background: #f5d6d3; }
+
+        .form-error {
+            color: #b3382e;
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .form-error.show { display: block; }
+
+        /* ---------- MERGE CHOICE MODAL ---------- */
+        .merge-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(46, 36, 31, 0.45);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 110;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .merge-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .merge-modal {
+            background: #fffcf5;
+            border-radius: 28px;
+            padding: 1.6rem 1.5rem 1.4rem;
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #e6d7b8;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            transform: translateY(8px);
+            transition: transform 0.18s ease;
+        }
+
+        .merge-overlay.active .merge-modal { transform: translateY(0); }
+
+        .merge-modal h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4b3b2e;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .merge-summary {
+            background: #f7f3e9;
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.1rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #4b3b2e;
+            border: 1px solid #e6d7b8;
+        }
+
+        .merge-summary .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.15rem 0;
+        }
+
+        .merge-summary .row .label { color: #7a6652; }
+        .merge-summary .row .value { font-weight: 700; }
+
+        .conflict-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 1.1rem;
+            border-radius: 14px;
+            border: 1px solid #e6d7b8;
+            background: #ffffff;
+        }
+
+        .conflict-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.55rem 0.8rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #f0e7da;
+        }
+
+        .conflict-item:last-child { border-bottom: none; }
+
+        .conflict-item .name {
+            font-weight: 600;
+            color: #3c2e24;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .conflict-item .prices {
+            font-size: 0.78rem;
+            color: #7a6652;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+        }
+
+        .conflict-item .prices .theirs {
+            color: #2e5a2b;
+            font-weight: 600;
+        }
+
+        .merge-choice-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #5f4d3b;
+            margin-bottom: 0.5rem;
+        }
+
+        .choice-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .choice-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 14px;
+            border: 1.5px solid #e6d7b8;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .choice-option:hover { background: #fdf9f0; }
+
+        .choice-option.selected {
+            border-color: #4b3b2e;
+            background: #f7f3e9;
+        }
+
+        .choice-option input[type="radio"] {
+            margin-top: 0.2rem;
+            accent-color: #4b3b2e;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .choice-option .choice-text {
+            flex: 1;
+            font-size: 0.85rem;
+            line-height: 1.35;
+            color: #3c2e24;
+        }
+
+        .choice-option .choice-text strong {
+            display: block;
+            color: #2e241f;
+            margin-bottom: 0.1rem;
+        }
+
+        .choice-option .choice-text small {
+            color: #7a6652;
+            font-size: 0.76rem;
+        }
+
+        .merge-note {
+            font-size: 0.76rem;
+            color: #9b8b7a;
+            font-style: italic;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        /* responsive */
+        @media (max-width: 900px) {
+            .cart-section {
+                display: none; /* Hide side cart on mobile and tablet */
+            }
+            .btn-view-cart {
+                display: flex; /* Show the top button */
+            }
+        }
+
+        @media (min-width: 901px) {
+            .btn-view-cart {
+                display: none; /* Hide the top button on desktop */
+            }
+            .cart-section {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 1rem; }
+            .store-header { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+            .header-right { width: 100%; justify-content: space-between; }
+            .section-title-actions { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="store-header">
+        <h1>
+            🏪 Sari-sari Store
+            <span>tindahan</span>
+        </h1>
+        
+        <div class="header-right">
+            <div class="cart-summary">
+                <div class="total-items" id="totalItemsDisplay">🛒 0 items</div>
+                <div class="total-price" id="totalPriceDisplay">₱0.00</div>
+            </div>
+            <!-- NEW: View Cart Button -->
+            <button class="btn-view-cart" id="openCartBtn">
+                🛒 View Cart
+            </button>
+        </div>
+    </header>
+
+    <div class="store-layout">
+        <!-- PRODUCT LIST -->
+        <section class="products-section">
+            <div class="section-title">
+                <div class="section-title-left">
+                    <span>📦</span> Pili na!
+                </div>
+                <div class="section-title-actions">
+                    <button class="btn-outline-sm" id="exportBackupBtn" title="Download a backup of your items and cart">⬇ Backup</button>
+                    <button class="btn-outline-sm" id="importBackupBtn" title="Restore items and cart from a backup file (replaces everything)">⬆ Restore</button>
+                    <button class="btn-merge-sm" id="mergeBackupBtn" title="Merge items from another phone's backup (keeps your existing items)">🔀 Merge</button>
+                    <button class="btn-primary-sm" id="addNewItemBtn">+ New Item</button>
+                </div>
+            </div>
+
+            <!-- hidden file inputs -->
+            <input type="file" id="importFileInput" accept="application/json,.json" style="display:none">
+            <input type="file" id="mergeFileInput" accept="application/json,.json" style="display:none">
+
+            <!-- SEARCH BAR -->
+            <div class="search-bar-wrap">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search item name..."
+                    autocomplete="off"
+                >
+                <button class="search-clear" id="searchClearBtn" title="Clear search">✕</button>
+            </div>
+
+            <div class="product-grid" id="productGrid">
+                <!-- injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- CART PANEL (Desktop Sidebar) -->
+        <aside class="cart-section">
+            <div class="cart-header">
+                <h2>🛍️ Iyong Cart</h2>
+                <button class="clear-cart-btn" id="clearCartBtn">clear all</button>
+            </div>
+            <ul class="cart-items" id="desktopCartItemsList">
+                <li class="empty-cart-message">Walang laman ang cart</li>
+            </ul>
+            <div class="cart-footer">
+                <div class="cart-total-row">
+                    <span>Total</span>
+                    <span id="desktopCartTotalPrice">₱0.00</span>
+                </div>
+                <button class="checkout-btn" id="desktopCheckoutBtn">✅ Checkout (bayad po)</button>
+                <p class="text-muted" style="text-align:center; margin-top:0.7rem;">— sari-sari store —</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MOBILE CART MODAL (Slide up) -->
+    <div class="cart-modal-overlay" id="cartModalOverlay">
+        <div class="cart-modal">
+            <div class="cart-modal-header">
+                <h2>🛍️ Iyong Cart</h2>
+                <button class="btn-done" id="closeCartBtn">Done</button>
+            </div>
+            
+            <ul class="cart-items" id="mobileCartItemsList" style="flex:1; max-height: 50vh;">
+                <li class="empty-cart-message">Walang laman ang cart</li>
+            </ul>
+            
+            <div class="cart-footer" style="margin-top: 1rem;">
+                <button class="clear-cart-btn" id="mobileClearCartBtn" style="display:block; margin: 0 auto 0.5rem; color: #b3382e;">Clear all items</button>
+                <div class="cart-total-row">
+                    <span>Total</span>
+                    <span id="mobileCartTotalPrice">₱0.00</span>
+                </div>
+                <button class="checkout-btn" id="mobileCheckoutBtn">✅ Checkout (bayad po)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL for Add / Edit -->
+    <div class="modal-overlay" id="itemModalOverlay">
+        <div class="modal">
+            <h3 id="modalTitle">➕ New Item</h3>
+
+            <div class="form-group">
+                <label for="itemNameInput">Item name</label>
+                <input type="text" id="itemNameInput" placeholder="e.g. Kopiko Blanca" autocomplete="off">
+                <div class="form-error" id="nameError">Please enter an item name.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="itemPriceInput">Price (₱)</label>
+                <input type="number" id="itemPriceInput" placeholder="e.g. 8.50" step="0.01" min="0" inputmode="decimal">
+                <div class="form-error" id="priceError">Please enter a valid price (0 or higher).</div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-danger" id="deleteItemBtn" style="display:none;">🗑 Delete</button>
+                <button class="btn-secondary" id="cancelModalBtn">Cancel</button>
+                <button class="btn-confirm" id="saveItemBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MERGE CHOICE MODAL -->
+    <div class="merge-overlay" id="mergeModalOverlay">
+        <div class="merge-modal">
+            <h3>🔀 Merge items</h3>
+
+            <div class="merge-summary" id="mergeSummary"></div>
+
+            <div id="mergeConflictSection" style="display:none;">
+                <p class="merge-choice-title">Same item name, different price — how should we handle all conflicts?</p>
+                <div class="conflict-list" id="mergeConflictList"></div>
+
+                <div class="choice-group" id="mergeChoiceGroup">
+                    <label class="choice-option selected" data-choice="mine">
+                        <input type="radio" name="mergeChoice" value="mine" checked>
+                        <span class="choice-text">
+                            <strong>Keep my prices</strong>
+                            <small>Your existing items stay as they are. Conflicts are skipped.</small>
+                        </span>
+                    </label>
+                    <label class="choice-option" data-choice="theirs">
+                        <input type="radio" name="mergeChoice" value="theirs">
+                        <span class="choice-text">
+                            <strong>Use their prices</strong>
+                            <small>Update your conflicting items to match the imported file.</small>
+                        </span>
+                    </label>
+                    <label class="choice-option" data-choice="both">
+                        <input type="radio" name="mergeChoice" value="both">
+                        <span class="choice-text">
+                            <strong>Add both</strong>
+                            <small>Keep yours and add theirs as a separate item (named with "(2)").</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <p class="merge-note">Your cart will not be changed. Only the item list is merged.</p>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" id="cancelMergeBtn">Cancel</button>
+                <button class="btn-confirm" id="confirmMergeBtn">Merge now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- DEFAULT PRODUCTS ----------
+            const DEFAULT_PRODUCTS = [
+                { id: 'p1', name: 'Kopiko Blanca', price: 8.50 },
+                { id: 'p2', name: 'Piattos', price: 22.00 },
+                { id: 'p3', name: 'Coke Mismo', price: 18.00 },
+                { id: 'p4', name: 'Pandesal', price: 4.00 },
+                { id: 'p5', name: 'Lucky Me Pancit', price: 14.50 },
+                { id: 'p6', name: 'Safeguard', price: 35.00 },
+                { id: 'p7', name: 'Tide Sachet', price: 9.75 },
+                { id: 'p8', name: 'Chippy', price: 16.00 },
+                { id: 'p9', name: 'Mineral Water', price: 12.00 },
+            ];
+
+            // ---------- STATE ----------
+            let products = [];
+            let cart = {};
+            let searchQuery = '';
+            let pendingMerge = null;
+
+            // ---------- DOM ELEMENTS ----------
+            const productGrid = document.getElementById('productGrid');
+            const totalItemsDisplay = document.getElementById('totalItemsDisplay');
+            const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+            const addNewItemBtn = document.getElementById('addNewItemBtn');
+
+            // Desktop Cart
+            const desktopCartList = document.getElementById('desktopCartItemsList');
+            const desktopCartTotalPrice = document.getElementById('desktopCartTotalPrice');
+            const desktopCheckoutBtn = document.getElementById('desktopCheckoutBtn');
+
+            // Mobile Modal Cart
+            const openCartBtn = document.getElementById('openCartBtn');
+            const closeCartBtn = document.getElementById('closeCartBtn');
+            const cartModalOverlay = document.getElementById('cartModalOverlay');
+            const mobileCartList = document.getElementById('mobileCartItemsList');
+            const mobileCartTotalPrice = document.getElementById('mobileCartTotalPrice');
+            const mobileCheckoutBtn = document.getElementById('mobileCheckoutBtn');
+            const mobileClearCartBtn = document.getElementById('mobileClearCartBtn');
+
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            
+            // Backup
+            const exportBackupBtn = document.getElementById('exportBackupBtn');
+            const importBackupBtn = document.getElementById('importBackupBtn');
+            const importFileInput = document.getElementById('importFileInput');
+            const mergeBackupBtn = document.getElementById('mergeBackupBtn');
+            const mergeFileInput = document.getElementById('mergeFileInput');
+
+            const searchInput = document.getElementById('searchInput');
+            const searchClearBtn = document.getElementById('searchClearBtn');
+
+            // Item Modal
+            const modalOverlay = document.getElementById('itemModalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const itemNameInput = document.getElementById('itemNameInput');
+            const itemPriceInput = document.getElementById('itemPriceInput');
+            const nameError = document.getElementById('nameError');
+            const priceError = document.getElementById('priceError');
+            const saveItemBtn = document.getElementById('saveItemBtn');
+            const cancelModalBtn = document.getElementById('cancelModalBtn');
+            const deleteItemBtn = document.getElementById('deleteItemBtn');
+
+            // Merge Modal
+            const mergeModalOverlay = document.getElementById('mergeModalOverlay');
+            const mergeSummary = document.getElementById('mergeSummary');
+            const mergeConflictSection = document.getElementById('mergeConflictSection');
+            const mergeConflictList = document.getElementById('mergeConflictList');
+            const mergeChoiceGroup = document.getElementById('mergeChoiceGroup');
+            const cancelMergeBtn = document.getElementById('cancelMergeBtn');
+            const confirmMergeBtn = document.getElementById('confirmMergeBtn');
+
+            let modalMode = 'add';
+            let editingProductId = null;
+
+            // ---------- HELPERS ----------
+            function getProductById(id) { return products.find(p => p.id === id); }
+            function generateId() { return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+            function getFilteredProducts() { return searchQuery ? products.filter(p => p.name.toLowerCase().includes(searchQuery)) : products; }
+            function escapeHtml(str) { return typeof str !== 'string' ? '' : str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+            function normalizeName(name) { return (name || '').trim().toLowerCase(); }
+
+            // ---------- LOCALSTORAGE ----------
+            const STORAGE_KEY_PRODUCTS = 'sari_products_v3';
+            const STORAGE_KEY_CART = 'sari_cart_v3';
+
+            function saveToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+                    localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(cart));
+                } catch (e) { console.warn('Could not save to localStorage:', e); }
+            }
+
+            function loadFromStorage() {
+                try {
+                    const storedProducts = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+                    const storedCart = localStorage.getItem(STORAGE_KEY_CART);
+                    products = storedProducts ? (Array.isArray(JSON.parse(storedProducts)) ? JSON.parse(storedProducts) : DEFAULT_PRODUCTS) : DEFAULT_PRODUCTS.map(p => ({ ...p }));
+                    
+                    if (storedCart) {
+                        const parsedCart = JSON.parse(storedCart);
+                        if (parsedCart && typeof parsedCart === 'object' && !Array.isArray(parsedCart)) {
+                            const validCart = {};
+                            Object.entries(parsedCart).forEach(([pid, val]) => {
+                                if (getProductById(pid) && val && typeof val.quantity === 'number' && val.quantity > 0) validCart[pid] = { quantity: val.quantity };
+                            });
+                            cart = validCart;
+                        } else { cart = {}; }
+                    } else { cart = {}; }
+                } catch (e) {
+                    products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
+                    cart = {};
+                }
+            }
+
+            // ---------- RENDER PRODUCTS ----------
+            function renderProducts() {
+                const filtered = getFilteredProducts();
+                if (products.length === 0) {
+                    productGrid.innerHTML = `<div class="empty-products">Wala pang items. Pindutin ang <strong>+ New Item</strong> para magdagdag.</div>`;
+                    return;
+                }
+                if (filtered.length === 0) {
+                    productGrid.innerHTML = `<div class="empty-products">Walang nahanap na item para sa "<strong>${escapeHtml(searchQuery)}</strong>".</div>`;
+                    return;
+                }
+                let html = '';
+                filtered.forEach(product => {
+                    html += `
+                        <div class="product-card" data-product-id="${product.id}">
+                            <div class="product-top-row">
+                                <span class="product-name">${escapeHtml(product.name)}</span>
+                                <button class="btn-edit" data-edit-id="${product.id}">✏️ edit</button>
+                            </div>
+                            <div class="product-price">₱${product.price.toFixed(2)}</div>
+                            <button class="btn-add" data-product-id="${product.id}">+ Add to cart</button>
+                        </div>
+                    `;
+                });
+                productGrid.innerHTML = html;
+                document.querySelectorAll('.btn-add').forEach(btn => btn.addEventListener('click', () => addToCart(btn.dataset.productId)));
+                document.querySelectorAll('.btn-edit').forEach(btn => btn.addEventListener('click', () => openEditModal(btn.dataset.editId)));
+            }
+
+            // ---------- CART LOGIC ----------
+            function addToCart(productId) {
+                if (!getProductById(productId)) return;
+                if (!cart[productId]) cart[productId] = { quantity: 0 };
+                cart[productId].quantity += 1;
+                saveToStorage();
+                renderCart();
+            }
+
+            function updateQuantity(productId, delta) {
+                if (!cart[productId]) return;
+                const newQty = cart[productId].quantity + delta;
+                if (newQty <= 0) delete cart[productId];
+                else cart[productId].quantity = newQty;
+                saveToStorage();
+                renderCart();
+            }
+
+            function clearCart() {
+                cart = {};
+                saveToStorage();
+                renderCart();
+            }
+
+            function renderCart() {
+                const cartItemIds = Object.keys(cart);
+                let totalItems = 0;
+                let totalPrice = 0;
+
+                const generateCartHTML = () => {
+                    if (cartItemIds.length === 0) return `<li class="empty-cart-message">Walang laman ang cart</li>`;
+                    let html = '';
+                    cartItemIds.forEach(productId => {
+                        const product = getProductById(productId);
+                        if (!product) return;
+                        const quantity = cart[productId].quantity;
+                        const subtotal = product.price * quantity;
+                        html += `
+                            <li class="cart-item">
+                                <div class="cart-item-info">
+                                    <span class="cart-item-name">${escapeHtml(product.name)}</span>
+                                    <span class="cart-item-price">₱${product.price.toFixed(2)} each</span>
+                                </div>
+                                <div class="cart-item-qty">
+                                    <button class="qty-btn" onclick="window.updateQty('${productId}', -1)">−</button>
+                                    <span class="qty-value">${quantity}</span>
+                                    <button class="qty-btn" onclick="window.updateQty('${productId}', 1)">+</button>
+                                </div>
+                                <div class="item-subtotal">₱${subtotal.toFixed(2)}</div>
+                            </li>
+                        `;
+                    });
+                    return html;
+                };
+
+                // Update Desktop Cart
+                if (desktopCartList) desktopCartList.innerHTML = generateCartHTML();
+                // Update Mobile Cart
+                if (mobileCartList) mobileCartList.innerHTML = generateCartHTML();
+
+                // Compute Totals
+                Object.entries(cart).forEach(([productId, item]) => {
+                    const product = getProductById(productId);
+                    if (product) {
+                        totalItems += item.quantity;
+                        totalPrice += product.price * item.quantity;
+                    }
+                });
+
+                // Update Displays
+                totalItemsDisplay.textContent = `🛒 ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+                totalPriceDisplay.textContent = `₱${totalPrice.toFixed(2)}`;
+                
+                if (desktopCartTotalPrice) desktopCartTotalPrice.textContent = `₱${totalPrice.toFixed(2)}`;
+                if (mobileCartTotalPrice) mobileCartTotalPrice.textContent = `₱${totalPrice.toFixed(2)}`;
+                
+                window.__cartTotal = totalPrice;
+            }
+
+            // Expose updateQty to window so inline onclick works
+            window.updateQty = updateQuantity;
+
+            function handleCheckout() {
+                const totalItems = Object.values(cart).reduce((acc, item) => acc + item.quantity, 0);
+                if (totalItems === 0) return alert('Wala pang laman ang cart mo. Mag add ka muna ng produkto!');
+                
+                const total = window.__cartTotal || 0;
+                if (confirm(`Salamat! I-checkout ang ${totalItems} item(s) sa halagang ₱${total.toFixed(2)}?`)) {
+                    alert(`✅ Checkout successful! Bayad: ₱${total.toFixed(2)}\nSalamat sa pagtangkilik!`);
+                    clearCart();
+                }
+            }
+
+            // ---------- MOBILE CART MODAL ----------
+            function openCartModal() {
+                cartModalOverlay.classList.add('active');
+            }
+            function closeCartModal() {
+                cartModalOverlay.classList.remove('active');
+            }
+
+            // ---------- SEARCH ----------
+            function handleSearchInput() {
+                const raw = searchInput.value;
+                searchQuery = raw.trim().toLowerCase();
+                searchClearBtn.classList.toggle('visible', raw.length > 0);
+                renderProducts();
+            }
+            function clearSearch() {
+                searchInput.value = '';
+                searchQuery = '';
+                searchClearBtn.classList.remove('visible');
+                renderProducts();
+                searchInput.focus();
+            }
+
+            // ---------- MODALS (ADD/EDIT) ----------
+            function openAddModal() {
+                modalMode = 'add';
+                editingProductId = null;
+                modalTitle.textContent = '➕ New Item';
+                itemNameInput.value = '';
+                itemPriceInput.value = '';
+                deleteItemBtn.style.display = 'none';
+                nameError.classList.remove('show');
+                priceError.classList.remove('show');
+                modalOverlay.classList.add('active');
+                setTimeout(() => itemNameInput.focus(), 100);
+            }
+
+            function openEditModal(productId) {
+                const product = getProductById(productId);
+                if (!product) return;
+                modalMode = 'edit';
+                editingProductId = productId;
+                modalTitle.textContent = '✏️ Edit Item';
+                itemNameInput.value = product.name;
+                itemPriceInput.value = product.price.toString();
+                deleteItemBtn.style.display = 'inline-block';
+                nameError.classList.remove('show');
+                priceError.classList.remove('show');
+                modalOverlay.classList.add('active');
+                setTimeout(() => itemNameInput.focus(), 100);
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                editingProductId = null;
+                modalMode = 'add';
+            }
+
+            function saveItem() {
+                const name = itemNameInput.value.trim();
+                const priceRaw = itemPriceInput.value.trim();
+                let isValid = true;
+
+                if (!name) { nameError.classList.add('show'); isValid = false; } else { nameError.classList.remove('show'); }
+                const price = parseFloat(priceRaw);
+                if (priceRaw === '' || isNaN(price) || price < 0) { priceError.classList.add('show'); isValid = false; } else { priceError.classList.remove('show'); }
+                if (!isValid) return;
+
+                if (modalMode === 'add') {
+                    products.push({ id: generateId(), name: name, price: parseFloat(price.toFixed(2)) });
+                } else if (modalMode === 'edit' && editingProductId) {
+                    const product = getProductById(editingProductId);
+                    if (product) { product.name = name; product.price = parseFloat(price.toFixed(2)); }
+                }
+
+                saveToStorage();
+                renderProducts();
+                renderCart();
+                closeModal();
+            }
+
+            function deleteItem() {
+                if (modalMode !== 'edit' || !editingProductId) return;
+                const product = getProductById(editingProductId);
+                if (!product) return;
+                if (!confirm(`Sigurado ka bang tatangalin ang "${product.name}"?`)) return;
+
+                products = products.filter(p => p.id !== editingProductId);
+                if (cart[editingProductId]) delete cart[editingProductId];
+                saveToStorage();
+                renderProducts();
+                renderCart();
+                closeModal();
+            }
+
+            // ---------- BACKUP & RESTORE ----------
+            function exportBackup() {
+                const backup = { app: 'sari-sari-store', version: 3, exportedAt: new Date().toISOString(), products: products, cart: cart };
+                const json = JSON.stringify(backup, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const now = new Date();
+                const filename = `sari-backup-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}.json`;
+                
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                alert(`✅ Backup saved!\nFile: ${filename}`);
+            }
+
+            function triggerImport() { importFileInput.value = ''; importFileInput.click(); }
+
+            function handleImportFile(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (!data || !Array.isArray(data.products)) throw new Error('Invalid backup file.');
+                        
+                        const cleanedProducts = data.products.filter(p => p && typeof p.name === 'string' && isFinite(Number(p.price))).map(p => ({ id: p.id || generateId(), name: p.name.trim(), price: Number(p.price) }));
+                        if (cleanedProducts.length === 0) throw new Error('No valid products found.');
+                        
+                        const cleanedCart = {};
+                        if (data.cart && typeof data.cart === 'object') {
+                            Object.entries(data.cart).forEach(([pid, val]) => {
+                                if (cleanedProducts.some(p => p.id === pid) && val.quantity > 0) cleanedCart[pid] = { quantity: val.quantity };
+                            });
+                        }
+
+                        if (!confirm(`Restore backup?\n\nItems: ${cleanedProducts.length}\n⚠️ This will REPLACE your current items and cart.`)) return;
+
+                        products = cleanedProducts;
+                        cart = cleanedCart;
+                        searchQuery = '';
+                        searchInput.value = '';
+                        searchClearBtn.classList.remove('visible');
+                        saveToStorage();
+                        renderProducts();
+                        renderCart();
+                        alert(`✅ Restore complete! Items: ${products.length}`);
+                    } catch (err) { alert(`❌ Could not restore:\n${err.message}`); }
+                };
+                reader.readAsText(file);
+            }
+
+            // ---------- MERGE ----------
+            function triggerMerge() { mergeFileInput.value = ''; mergeFileInput.click(); }
+
+            function handleMergeFile(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (!data || !Array.isArray(data.products)) throw new Error('Invalid backup file.');
+                        
+                        const incoming = data.products.filter(p => p && typeof p.name === 'string' && isFinite(Number(p.price))).map(p => ({ name: p.name.trim(), price: Number(p.price) }));
+                        if (incoming.length === 0) throw new Error('No valid products found.');
+
+                        const myByName = {};
+                        products.forEach(p => {
+                            const key = normalizeName(p.name);
+                            if (!myByName[key]) myByName[key] = [];
+                            myByName[key].push(p);
+                        });
+
+                        const newItems = [], duplicates = [], conflicts = [];
+                        incoming.forEach(item => {
+                            const matches = myByName[normalizeName(item.name)];
+                            if (!matches || matches.length === 0) { newItems.push(item); return; }
+                            if (matches.find(m => Math.abs(m.price - item.price) < 0.005)) { duplicates.push(item); return; }
+                            conflicts.push({ name: item.name, myPrice: matches[0].price, theirPrice: item.price });
+                        });
+
+                        pendingMerge = { newItems, duplicates, conflicts };
+                        
+                        // Show Merge Modal
+                        mergeSummary.innerHTML = `
+                            <div class="row"><span class="label">📦 Your current items</span><span class="value">${products.length}</span></div>
+                            <div class="row"><span class="label">🆕 New items to add</span><span class="value" style="color:#2e5a2b;">+${newItems.length}</span></div>
+                            <div class="row"><span class="label">♻️ Duplicates (skip)</span><span class="value">${duplicates.length}</span></div>
+                            <div class="row"><span class="label">⚠️ Conflicts (diff price)</span><span class="value" style="color:#a05e3a;">${conflicts.length}</span></div>
+                        `;
+
+                        if (conflicts.length > 0) {
+                            mergeConflictSection.style.display = 'block';
+                            mergeConflictList.innerHTML = conflicts.map(c => `
+                                <div class="conflict-item">
+                                    <span class="name">${escapeHtml(c.name)}</span>
+                                    <span class="prices">mine ₱${c.myPrice.toFixed(2)} · <span class="theirs">theirs ₱${c.theirPrice.toFixed(2)}</span></span>
+                                </div>
+                            `).join('');
+                            
+                            mergeChoiceGroup.querySelectorAll('input[name="mergeChoice"]').forEach(r => r.checked = (r.value === 'mine'));
+                            mergeChoiceGroup.querySelectorAll('.choice-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.choice === 'mine'));
+                        } else {
+                            mergeConflictSection.style.display = 'none';
+                        }
+
+                        mergeModalOverlay.classList.add('active');
+                    } catch (err) { alert(`❌ Could not read merge file:\n${err.message}`); }
+                };
+                reader.readAsText(file);
+            }
+
+            function applyMerge() {
+                if (!pendingMerge) return;
+                const checked = mergeChoiceGroup.querySelector('input[name="mergeChoice"]:checked');
+                const choice = checked ? checked.value : 'mine';
+                let added = 0, resolved = 0;
+
+                pendingMerge.newItems.forEach(item => { products.push({ id: generateId(), name: item.name, price: item.price }); added++; });
+
+                if (pendingMerge.conflicts.length > 0 && choice !== 'mine') {
+                    const myIndex = {};
+                    products.forEach(p => {
+                        const key = normalizeName(p.name);
+                        if (!myIndex[key]) myIndex[key] = [];
+                        myIndex[key].push(p);
+                    });
+
+                    pendingMerge.conflicts.forEach(c => {
+                        const matches = myIndex[normalizeName(c.name)] || [];
+                        if (choice === 'theirs') { matches.forEach(m => m.price = c.theirPrice); resolved++; } 
+                        else if (choice === 'both') {
+                            let baseName = c.name, newName = `${baseName} (2)`, counter = 2;
+                            const existingNames = new Set(products.map(p => normalizeName(p.name)));
+                            while (existingNames.has(normalizeName(newName))) { counter++; newName = `${baseName} (${counter})`; }
+                            products.push({ id: generateId(), name: newName, price: c.theirPrice });
+                            existingNames.add(normalizeName(newName));
+                            resolved++;
+                        }
+                    });
+                }
+
+                saveToStorage();
+                renderProducts();
+                renderCart();
+                mergeModalOverlay.classList.remove('active');
+                pendingMerge = null;
+                alert(`✅ Merge complete!\nAdded: ${added}\nConflicts resolved: ${resolved}`);
+            }
+
+            // ---------- EVENT LISTENERS ----------
+            openCartBtn.addEventListener('click', openCartModal);
+            closeCartBtn.addEventListener('click', closeCartModal);
+            cartModalOverlay.addEventListener('click', (e) => { if (e.target === cartModalOverlay) closeCartModal(); });
+            
+            desktopCheckoutBtn.addEventListener('click', handleCheckout);
+            mobileCheckoutBtn.addEventListener('click', handleCheckout);
+            
+            clearCartBtn.addEventListener('click', () => { if (Object.keys(cart).length > 0 && confirm('Sigurado ka bang i-clear ang buong cart?')) clearCart(); });
+            mobileClearCartBtn.addEventListener('click', () => { if (Object.keys(cart).length > 0 && confirm('Sigurado ka bang i-clear ang buong cart?')) { clearCart(); closeCartModal(); } });
+            
+            addNewItemBtn.addEventListener('click', openAddModal);
+            exportBackupBtn.addEventListener('click', exportBackup);
+            importBackupBtn.addEventListener('click', triggerImport);
+            importFileInput.addEventListener('change', handleImportFile);
+            mergeBackupBtn.addEventListener('click', triggerMerge);
+            mergeFileInput.addEventListener('change', handleMergeFile);
+
+            searchInput.addEventListener('input', handleSearchInput);
+            searchClearBtn.addEventListener('click', clearSearch);
+
+            saveItemBtn.addEventListener('click', saveItem);
+            cancelModalBtn.addEventListener('click', closeModal);
+            deleteItemBtn.addEventListener('click', deleteItem);
+            modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+            cancelMergeBtn.addEventListener('click', () => { mergeModalOverlay.classList.remove('active'); pendingMerge = null; });
+            confirmMergeBtn.addEventListener('click', applyMerge);
+            mergeModalOverlay.addEventListener('click', (e) => { if (e.target === mergeModalOverlay) { mergeModalOverlay.classList.remove('active'); pendingMerge = null; } });
+
+            mergeChoiceGroup.querySelectorAll('.choice-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    mergeChoiceGroup.querySelectorAll('.choice-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    opt.querySelector('input[type="radio"]').checked = true;
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (modalOverlay.classList.contains('active')) {
+                    if (e.key === 'Escape') closeModal();
+                    else if (e.key === 'Enter') { e.preventDefault(); saveItem(); }
+                } else if (mergeModalOverlay.classList.contains('active')) {
+                    if (e.key === 'Escape') { mergeModalOverlay.classList.remove('active'); pendingMerge = null; }
+                } else if (cartModalOverlay.classList.contains('active')) {
+                    if (e.key === 'Escape') closeCartModal();
+                }
+            });
+
+            // ---------- INIT ----------
+            loadFromStorage();
+            renderProducts();
+            renderCart();
+        })();
+    </script>
+</body>
+</html>
