@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>sari-sari store · cart + item manager + search + backup + merge</title>
+    <title>RQC STORE-Automation</title>
     <style>
         * {
             box-sizing: border-box;
@@ -530,6 +530,16 @@
             font-size: 0.8rem;
         }
 
+
+        /* ---------- CASH / SUKLI CALCULATOR ---------- */
+        .payment-group { margin: 0.8rem 0; }
+        .payment-group label { display:block; font-size:0.82rem; font-weight:700; color:#5f4d3b; margin-bottom:0.35rem; }
+        .payment-group input { width:100%; padding:0.7rem 0.85rem; border:1.5px solid #e6d7b8; border-radius:14px; font:inherit; font-size:1rem; color:#2e241f; background:#fff; outline:none; }
+        .payment-group input:focus { border-color:#f3b33d; box-shadow:0 0 0 3px rgba(243,179,61,.14); }
+        .change-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.7rem .85rem; margin:.65rem 0 1rem; border-radius:14px; background:#e6f0e4; color:#2e5a2b; font-weight:700; }
+        .change-row.insufficient { background:#fbeaea; color:#b3382e; }
+        .change-row strong { font-size:1.2rem; }
+
         /* ---------- MOBILE CART MODAL ---------- */
         .cart-modal-overlay {
             position: fixed;
@@ -934,7 +944,7 @@
     <header class="store-header">
         <h1>
             🏪 Sari-sari Store
-            <span>tindahan</span>
+            <span>RCQ</span>
         </h1>
         
         <div class="header-right">
@@ -989,7 +999,7 @@
         <!-- CART PANEL (Desktop Sidebar) -->
         <aside class="cart-section">
             <div class="cart-header">
-                <h2>🛍️ Iyong Cart</h2>
+                <h2>🛍️ Your Cart</h2>
                 <button class="clear-cart-btn" id="clearCartBtn">clear all</button>
             </div>
             <ul class="cart-items" id="desktopCartItemsList">
@@ -1000,6 +1010,11 @@
                     <span>Total</span>
                     <span id="desktopCartTotalPrice">₱0.00</span>
                 </div>
+                <div class="payment-group">
+                    <label for="desktopCashReceived">Cash received (₱)</label>
+                    <input type="number" id="desktopCashReceived" min="0" step="0.01" inputmode="decimal" placeholder="Enter customer's payment">
+                </div>
+                <div class="change-row" id="desktopChangeRow"><span>Sukli / Change</span><strong id="desktopChange">₱0.00</strong></div>
                 <button class="checkout-btn" id="desktopCheckoutBtn">✅ Checkout (bayad po)</button>
                 <p class="text-muted" style="text-align:center; margin-top:0.7rem;">— sari-sari store —</p>
             </div>
@@ -1010,7 +1025,7 @@
     <div class="cart-modal-overlay" id="cartModalOverlay">
         <div class="cart-modal">
             <div class="cart-modal-header">
-                <h2>🛍️ Iyong Cart</h2>
+                <h2>🛍️ Your Cart</h2>
                 <button class="btn-done" id="closeCartBtn">Done</button>
             </div>
             
@@ -1024,6 +1039,11 @@
                     <span>Total</span>
                     <span id="mobileCartTotalPrice">₱0.00</span>
                 </div>
+                <div class="payment-group">
+                    <label for="mobileCashReceived">Cash received (₱)</label>
+                    <input type="number" id="mobileCashReceived" min="0" step="0.01" inputmode="decimal" placeholder="Enter customer's payment">
+                </div>
+                <div class="change-row" id="mobileChangeRow"><span>Sukli / Change</span><strong id="mobileChange">₱0.00</strong></div>
                 <button class="checkout-btn" id="mobileCheckoutBtn">✅ Checkout (bayad po)</button>
             </div>
         </div>
@@ -1139,6 +1159,14 @@
             const mobileCartTotalPrice = document.getElementById('mobileCartTotalPrice');
             const mobileCheckoutBtn = document.getElementById('mobileCheckoutBtn');
             const mobileClearCartBtn = document.getElementById('mobileClearCartBtn');
+
+            // Sukli calculator (desktop + mobile)
+            const desktopCashReceived = document.getElementById('desktopCashReceived');
+            const mobileCashReceived = document.getElementById('mobileCashReceived');
+            const desktopChange = document.getElementById('desktopChange');
+            const mobileChange = document.getElementById('mobileChange');
+            const desktopChangeRow = document.getElementById('desktopChangeRow');
+            const mobileChangeRow = document.getElementById('mobileChangeRow');
 
             const clearCartBtn = document.getElementById('clearCartBtn');
             
@@ -1321,6 +1349,23 @@
                 if (mobileCartTotalPrice) mobileCartTotalPrice.textContent = `₱${totalPrice.toFixed(2)}`;
                 
                 window.__cartTotal = totalPrice;
+                updateChangeDisplays();
+            }
+
+            function updateChangeDisplays(sourceInput) {
+                const inputs = [desktopCashReceived, mobileCashReceived];
+                const amount = sourceInput ? sourceInput.value : (desktopCashReceived.value || mobileCashReceived.value);
+                inputs.forEach(input => { if (input !== sourceInput) input.value = amount; });
+                const total = Math.round((window.__cartTotal || 0) * 100);
+                const hasAmount = amount !== '' && Number.isFinite(Number(amount));
+                const received = hasAmount ? Math.round(Number(amount) * 100) : 0;
+                const difference = received - total;
+                const valid = hasAmount && difference >= 0;
+                [desktopChange, mobileChange].forEach(el => el.textContent = `₱${(valid ? difference / 100 : 0).toFixed(2)}`);
+                [desktopChangeRow, mobileChangeRow].forEach(el => {
+                    el.classList.toggle('insufficient', hasAmount && difference < 0);
+                });
+                return { hasAmount, received, difference };
             }
 
             // Expose updateQty to window so inline onclick works
@@ -1331,8 +1376,14 @@
                 if (totalItems === 0) return alert('Wala pang laman ang cart mo. Mag add ka muna ng produkto!');
                 
                 const total = window.__cartTotal || 0;
-                if (confirm(`Salamat! I-checkout ang ${totalItems} item(s) sa halagang ₱${total.toFixed(2)}?`)) {
-                    alert(`✅ Checkout successful! Bayad: ₱${total.toFixed(2)}\nSalamat sa pagtangkilik!`);
+                const cash = updateChangeDisplays();
+                if (!cash.hasAmount) return alert('Ilagay muna kung magkano ang ibinayad ng customer.');
+                if (cash.difference < 0) return alert(`Kulang ang bayad. Kailangan pa ng ₱${(Math.abs(cash.difference) / 100).toFixed(2)}.`);
+                const change = cash.difference / 100;
+                if (confirm(`Checkout ${totalItems} item(s)?\nTotal: ₱${total.toFixed(2)}\nCash: ₱${(cash.received / 100).toFixed(2)}\nSukli: ₱${change.toFixed(2)}`)) {
+                    alert(`✅ Checkout successful!\nTotal: ₱${total.toFixed(2)}\nBayad: ₱${(cash.received / 100).toFixed(2)}\nSukli: ₱${change.toFixed(2)}\nSalamat sa pagtangkilik!`);
+                    desktopCashReceived.value = '';
+                    mobileCashReceived.value = '';
                     clearCart();
                 }
             }
@@ -1594,6 +1645,8 @@
             
             desktopCheckoutBtn.addEventListener('click', handleCheckout);
             mobileCheckoutBtn.addEventListener('click', handleCheckout);
+            desktopCashReceived.addEventListener('input', () => updateChangeDisplays(desktopCashReceived));
+            mobileCashReceived.addEventListener('input', () => updateChangeDisplays(mobileCashReceived));
             
             clearCartBtn.addEventListener('click', () => { if (Object.keys(cart).length > 0 && confirm('Sigurado ka bang i-clear ang buong cart?')) clearCart(); });
             mobileClearCartBtn.addEventListener('click', () => { if (Object.keys(cart).length > 0 && confirm('Sigurado ka bang i-clear ang buong cart?')) { clearCart(); closeCartModal(); } });
